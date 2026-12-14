@@ -44,12 +44,13 @@ document.getElementById('f').addEventListener('submit',async function(e){
   err.textContent='Checking...';btn.disabled=true;
   try{
     var enc=new TextEncoder();
-    var bk=await crypto.subtle.importKey('raw',enc.encode(document.getElementById('pw').value),{name:'PBKDF2'},false,['deriveKey']);
+    var pw=document.getElementById('pw').value.normalize('NFKC').replace(/[\s`'"\u2018\u2019\u201C\u201D\u200B-\u200D\uFEFF]/g,'').toLowerCase().replace(/[\u2010-\u2015\u2212]/g,'-');
+    var bk=await crypto.subtle.importKey('raw',enc.encode(pw),{name:'PBKDF2'},false,['deriveKey']);
     var key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(SALT),iterations:ITER,hash:'SHA-256'},bk,{name:'AES-GCM',length:256},false,['decrypt']);
-    var plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(IV)},key,b64(DATA));
+    var plain;try{plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(IV)},key,b64(DATA));}catch(de){err.textContent='That password did not match. Check it and try again.';btn.disabled=false;return;}
     var html=new TextDecoder().decode(plain);
     document.open();document.write(html);document.close();
-  }catch(ex){err.textContent='Wrong password. Please try again.';btn.disabled=false;}
+  }catch(ex){err.textContent='This browser could not open the page. Try the latest Chrome, Safari or Edge on a computer.';btn.disabled=false;}
 });
 </script>
 </body>
