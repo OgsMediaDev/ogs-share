@@ -476,6 +476,10 @@ h1:focus{outline:none}
   #go{background:var(--coral); color:#0b0c0e; border:none; border-radius:6px; padding:13px 22px; font-family:var(--mono); font-size:13px; letter-spacing:.05em; text-transform:uppercase; cursor:pointer; font-weight:700}
   #go:hover{filter:brightness(1.06)}
   .gerr{color:var(--coral); font-size:13.5px; min-height:18px; margin:16px 0 0}
+  .gshow{display:inline-flex; align-items:center; gap:8px; min-height:44px; font-size:15px; color:#cfcabf; cursor:pointer}
+  .gshow input{-webkit-appearance:none; appearance:none; width:18px; height:18px; margin:0; padding:0; flex:none; background:#15181c; border:1px solid #8a9099; cursor:pointer}
+  .gshow input:checked{background:var(--coral); border-color:var(--coral); box-shadow:inset 0 0 0 3px #0b0c0e}
+  .gshow input:focus-visible{outline:2px solid var(--coral); outline-offset:2px}
   .gcredit{font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--mute); margin-top:34px}
 *,*::before,*::after{border-radius:0 !important}
 </style>
@@ -488,9 +492,10 @@ h1:focus{outline:none}
     <h2 class="gh">National University community review</h2>
     <p class="gp">This analysis is confidential. Enter the password to view it.</p>
     <form id="pwform" autocomplete="off">
-      <input id="pw" type="password" placeholder="Password" autocomplete="off" autofocus>
+      <input id="pw" type="password" placeholder="Password" aria-label="Password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" autofocus>
       <button id="go" type="submit">View analysis</button>
     </form>
+    <label class="gshow"><input id="showpw" type="checkbox"> Show password</label>
     <p id="err" class="gerr" role="alert"></p>
     <p class="gcredit">Prepared by OGS Media for National University</p>
   </div>
@@ -652,9 +657,12 @@ h1:focus{outline:none}
       gate.hidden=true; app.hidden=false;
       var s=document.createElement('script'); s.textContent=document.getElementById('filterjs').textContent; document.body.appendChild(s);
       window.scrollTo(0,0);
-    }catch(e){ err.textContent='That password did not work. Check it and try again.'; input.value=''; input.focus(); }
+    }catch(e){ err.textContent='That password did not work. Check it and try again.'; input.focus(); input.select(); }
   }
-  form.addEventListener('submit',function(e){e.preventDefault();unlock(input.value);});
+  function clean(v){return v.normalize('NFKC').replace(/[\u2010-\u2015\u2212]/g,'-').replace(/[^\x21-\x7e]/g,'').replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g,'').toLowerCase();}
+  var show=document.getElementById('showpw');
+  show.addEventListener('change',function(){input.type=show.checked?'text':'password';});
+  form.addEventListener('submit',function(e){e.preventDefault();unlock(clean(input.value));});
 })();
 </script>
 </body>
